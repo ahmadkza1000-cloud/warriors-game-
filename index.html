@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>مغامرة المحاربين - قلعة لوسفر</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      background: radial-gradient(circle at top, #2a0a0a, #0d0d10 70%);
+      color: #f5f5f5;
+      min-height: 100vh;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .card {
+      background: rgba(20, 15, 18, 0.92);
+      border: 1px solid #7f1d1d;
+      border-radius: 14px;
+      padding: 12px;
+      box-shadow: 0 0 18px rgba(220, 38, 38, 0.25);
+    }
+    .header { text-align: center; }
+    .header h1 {
+      font-size: 1.25rem;
+      color: #ff4d4d;
+      text-shadow: 0 0 10px rgba(255, 0, 0, 0.7);
+    }
+    .stage-badge {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: #450a0a;
+      border: 1px solid #ef4444;
+      font-size: 0.8rem;
+      color: #fca5a5;
+    }
+    .row { display: flex; gap: 8px; justify-content: space-between; }
+    .hero-box {
+      flex: 1;
+      background: #141013;
+      border: 1px solid #991b1b;
+      border-radius: 10px;
+      padding: 8px;
+      text-align: center;
+    }
+    .hero-name { font-weight: bold; font-size: 0.85rem; color: #f87171; }
+    .hero-stat { font-size: 0.75rem; color: #d1d5db; margin-top: 4px; }
+    .bar-bg {
+      width: 100%;
+      height: 10px;
+      background: #27272a;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+    .bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #7f1d1d, #ef4444);
+      transition: width 0.25s ease;
+    }
+    .xp-fill { background: linear-gradient(90deg, #b91c1c, #facc15); }
+    .enemy-box {
+      text-align: center;
+      padding: 12px;
+      background: #19090c;
+      border: 1px dashed #ef4444;
+      border-radius: 12px;
+    }
+    .enemy-title { font-size: 1.05rem; font-weight: bold; color: #ff6b6b; }
+    .pet-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #1c1014;
+      border: 1px solid #dc2626;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.85rem;
+    }
+    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    button {
+      background: linear-gradient(135deg, #991b1b, #1f1f23);
+      color: #fff;
+      border: 1px solid #ef4444;
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 0.9rem;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(239, 68, 68, 0.25);
+    }
+    button:active { transform: scale(0.97); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-wolf { background: linear-gradient(135deg, #dc2626, #09090b); }
+    .chat-log {
+      height: 110px;
+      overflow-y: auto;
+      background: #0c0a0d;
+      border: 1px solid #52525b;
+      border-radius: 8px;
+      padding: 8px;
+      font-size: 0.8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 8px;
+    }
+    .msg { padding: 4px 6px; border-radius: 6px; background: #1f171a; }
+    .quick-msgs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+    .quick-btn { padding: 5px 8px; font-size: 0.72rem; flex: 1; }
+    .chat-input-row { display: flex; gap: 6px; }
+    input[type="text"] {
+      flex: 1;
+      background: #09090b;
+      color: #fff;
+      border: 1px solid #7f1d1d;
+      border-radius: 8px;
+      padding: 8px;
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card header">
+    <h1>⚔️ مغامرة المحاربين</h1>
+    <div class="stage-badge" id="stageText">العالم 1: غابة الضباب (المرحلة 1)</div>
+  </div>
+
+  <div class="card">
+    <div class="row">
+      <div class="hero-box">
+        <div class="hero-name">المحاربة (سيف أسطوري)</div>
+        <div class="hero-stat">المستوى: <span id="lvl">1</span> / 50</div>
+        <div class="hero-stat">القوة: <span id="h1Atk">120</span></div>
+      </div>
+      <div class="hero-box">
+        <div class="hero-name">المحارب الوحشي</div>
+        <div class="hero-stat">المستوى: <span id="lvl2">1</span> / 50</div>
+        <div class="hero-stat">القوة: <span id="h2Atk">150</span></div>
+      </div>
+    </div>
+    <div style="font-size:0.75rem; margin-top:8px; display:flex; justify-content:space-between;">
+      <span>نقاط الخبرة (XP)</span>
+      <span id="xpText">0 / 100</span>
+    </div>
+    <div class="bar-bg"><div class="bar-fill xp-fill" id="xpBar" style="width: 0%;"></div></div>
+  </div>
+
+  <div class="card pet-box">
+    <span id="petStatus">🦊 الحيوان الأليف: النمط الأليف</span>
+    <button class="btn-wolf" id="transformBtn" onclick="toggleWolf()" style="padding:6px 10px; font-size:0.75rem;">
+      تحوّل لذئب شرس 🔥
+    </button>
+  </div>
+
+  <div class="card enemy-box">
+    <div class="enemy-title" id="enemyName">ذئب الظلال</div>
+    <div style="font-size:0.8rem; color:#fca5a5; margin-top:4px;">
+      صحة العدو: <span id="enemyHp">300</span> / <span id="enemyMaxHp">300</span>
+    </div>
+    <div class="bar-bg"><div class="bar-fill" id="enemyBar" style="width: 100%;"></div></div>
+  </div>
+
+  <div class="card actions">
+    <button onclick="attack('female')">⚔️ ضربة المحاربة</button>
+    <button onclick="attack('beast')">🪓 ضربة الوحشي</button>
+    <button class="btn-wolf" onclick="petAttack()" style="grid-column: span 2;">🐺 هجوم الذئب الأحمر والأسود</button>
+  </div>
+
+  <div class="card">
+    <div style="font-size:0.85rem; font-weight:bold; color:#f87171; margin-bottom:6px;">💬 المراسلة داخل اللعبة</div>
+    <div class="chat-log" id="chatLog">
+      <div class="msg">النظام: أهلاً بكما في غابة الضباب! تعاونوا لهزيمة الوحوش والوصول إلى لوسفر.</div>
+    </div>
+    <div class="quick-msgs">
+      <button class="quick-btn" onclick="sendChat('اهجم الآن!')">اهجم الآن!</button>
+      <button class="quick-btn" onclick="sendChat('احمِني!')">احمِني!</button>
+      <button class="quick-btn" onclick="sendChat('استخدم الذئب!')">استخدم الذئب!</button>
+    </div>
+    <div class="chat-input-row">
+      <input type="text" id="chatInput" placeholder="اكتب رسالة لشريكك..." />
+      <button onclick="sendCustomChat()" style="padding:8px 12px;">إرسال</button>
+    </div>
+  </div>
+
+  <script>
+    if (window.Telegram && window.Telegram.WebApp) {
+      window.Telegram.WebApp.ready();
+      window.Telegram.WebApp.expand();
+    }
+
+    let level = 1;
+    const maxLevel = 50;
+    let xp = 0;
+    let xpNeeded = 100;
+    let wolfMode = false;
+    let stage = 0;
+
+    const enemies = [
+      { world: "العالم 1: غابة الضباب", name: "ذئب الظلال", hp: 300 },
+      { world: "العالم 1: غابة الضباب", name: "نمر متحول", hp: 550 },
+      { world: "العالم 2: نهر الظلال", name: "دب هائج", hp: 900 },
+      { world: "العالم 3: جبال الرماد", name: "طائر عملاق", hp: 1400 },
+      { world: "العالم 4: قلعة لوسفر", name: "ملك الشياطين لوسفر (هيئة المحارب)", hp: 2500 },
+      { world: "العالم 4: قلعة لوسفر", name: "🐉 لوسفر (هيئة التنين الأخيرة)", hp: 4500 }
+    ];
+
+    let currentHp = enemies[0].hp;
+
+    function updateUI() {
+      document.getElementById("lvl").textContent = level;
+      document.getElementById("lvl2").textContent = level;
+      document.getElementById("h1Atk").textContent = 120 + (level - 1) * 18;
+      document.getElementById("h2Atk").textContent = 150 + (level - 1) * 22;
+      document.getElementById("xpText").textContent = level >= maxLevel ? "MAX" : `${xp} / ${xpNeeded}`;
+      document.getElementById("xpBar").style.width = level >= maxLevel ? "100%" : `${Math.min(100, (xp / xpNeeded) * 100)}%`;
+
+      const e = enemies[stage];
+      document.getElementById("stageText").textContent = `${e.world} (${stage + 1}/${enemies.length})`;
+      document.getElementById("enemyName").textContent = e.name;
+      document.getElementById("enemyHp").textContent = Math.max(0, currentHp);
+      document.getElementById("enemyMaxHp").textContent = e.hp;
+      document.getElementById("enemyBar").style.width = `${Math.max(0, (currentHp / e.hp) * 100)}%`;
+    }
+
+    function addLog(text) {
+      const log = document.getElementById("chatLog");
+      const div = document.createElement("div");
+      div.className = "msg";
+      div.textContent = text;
+      log.appendChild(div);
+      log.scrollTop = log.scrollHeight;
+    }
+
+    function toggleWolf() {
+      wolfMode = !wolfMode;
+      document.getElementById("petStatus").textContent = wolfMode
+        ? "🐺 الذئب الشرس (أحمر وأسود - طاقة قصوى)"
+        : "🦊 الحيوان الأليف: النمط الأليف";
+      document.getElementById("transformBtn").textContent = wolfMode
+        ? "العودة للنمط الأليف"
+        : "تحوّل لذئب شرس 🔥";
+      addLog(wolfMode ? "النظام: تحوّل الحيوان الأليف إلى الذئب الشرس!" : "النظام: عاد الحيوان الأليف إلى شكله اللطيف.");
+    }
+
+    function dealDamage(dmg, source) {
+      currentHp -= dmg;
+      addLog(`${source} وجّه ضربة بقوة ${dmg}!`);
+      if (currentHp <= 0) {
+        gainXP(120 + stage * 60);
+        if (stage < enemies.length - 1) {
+          stage++;
+          currentHp = enemies[stage].hp;
+          addLog(`🎉 انتصرتما! انتقلتما إلى: ${enemies[stage].name}`);
+        } else {
+          currentHp = 0;
+          addLog("🏆 هزمتما ملك الشياطين لوسفر! حصلتما على الكنز وبوابة العودة مفتوحة!");
+        }
+      }
+      updateUI();
+    }
+
+    function attack(who) {
+      const dmg = who === "female"
+        ? 120 + (level - 1) * 18
+        : 150 + (level - 1) * 22;
+      dealDamage(dmg, who === "female" ? "⚔️ المحاربة" : "🪓 المحارب الوحشي");
+    }
+
+    function petAttack() {
+      const dmg = (wolfMode ? 240 : 75) + (level - 1) * 15;
+      dealDamage(dmg, wolfMode ? "🐺 الذئب الشرس" : "🦊 الحيوان الأليف");
+    }
+
+    function gainXP(amount) {
+      if (level >= maxLevel) return;
+      xp += amount;
+      while (xp >= xpNeeded && level < maxLevel) {
+        xp -= xpNeeded;
+        level++;
+        xpNeeded = Math.floor(xpNeeded * 1.15);
+        addLog(`⬆️ ترقية! وصلتما إلى المستوى ${level}!`);
+      }
+      if (level >= maxLevel) {
+        xp = xpNeeded;
+        addLog("🌟 وصلتما إلى الحد الأقصى (المستوى 50 - الأسطورة)!");
+      }
+    }
+
+    function sendChat(msg) {
+      addLog(`أنت: ${msg}`);
+    }
+
+    function sendCustomChat() {
+      const input = document.getElementById("chatInput");
+      const val = input.value.trim();
+      if (!val) return;
+      sendChat(val);
+      input.value = "";
+    }
+
+    updateUI();
+  </script>
+</body>
+</html>
